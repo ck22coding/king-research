@@ -215,8 +215,43 @@ abbrev_grade="$(cat "$TMP_DIR/abbrev.grade.txt")"
 
 assert_contains "abbreviation fixture counts 3 sentences, not 4" "$abbrev_grade" "tldr sentences: 3"
 
+# --- Fixture 6: not JSON at all, should FAIL with the parse message ------
+# This is what a truncated or interrupted claude run leaves behind.
+echo 'this is not json {' > "$TMP_DIR/garbage.json"
+
+set +e
+grade "$TMP_DIR/garbage.json" "$TMP_DIR/garbage.grade.txt"
+garbage_exit=$?
+set -e
+garbage_grade="$(cat "$TMP_DIR/garbage.grade.txt")"
+
+assert "garbage fixture exit code" "$garbage_exit" "1"
+assert_contains "garbage fixture names the parse failure" "$garbage_grade" "output is missing or not valid JSON"
+assert_contains "garbage fixture result" "$garbage_grade" "RESULT: FAIL"
+
+# --- Fixture 7: valid JSON missing a required top-level key, should FAIL --
+cat > "$TMP_DIR/missing-key.json" <<'EOF'
+{
+  "newsroom_url": null,
+  "tldr": "Acme makes widgets. Hiring is up this quarter."
+}
+EOF
+
+set +e
+grade "$TMP_DIR/missing-key.json" "$TMP_DIR/missing-key.grade.txt"
+missing_exit=$?
+set -e
+missing_grade="$(cat "$TMP_DIR/missing-key.grade.txt")"
+
+assert "missing-key fixture exit code" "$missing_exit" "1"
+assert_contains "missing-key fixture names the absent key" "$missing_grade" "missing required top-level key: facts"
+assert_contains "missing-key fixture result" "$missing_grade" "RESULT: FAIL"
+
 # --- slugify sanity -----------------------------------------------------
 assert "slugify lowercases and dashes" "$(slugify "Cohere Health")" "cohere-health"
+# Real company names carry punctuation — it must collapse to single dashes
+# with no leading/trailing dash (these become test-runs/ filenames).
+assert "slugify strips punctuation and edge dashes" "$(slugify "(R1 RCM Holdings), Inc.")" "r1-rcm-holdings-inc"
 
 if [[ "$fail_count" -eq 0 ]]; then
   echo "ALL PASS (grade() + slugify unit tests)"

@@ -79,7 +79,7 @@ grade() {
 
   local zero_source_count below_target_count
   zero_source_count=$(jq '[(.facts // [])[] | select((.sources // []) | length < 1)] | length' "$json_file")
-  below_target_count=$(jq '[(.facts // [])[] | select((.sources // []) | length >= 1 and length < 2)] | length' "$json_file")
+  below_target_count=$(jq '[(.facts // [])[] | select(((.sources // []) | length) == 1)] | length' "$json_file")
   if [[ "$zero_source_count" -gt 0 ]]; then
     failures+=("$zero_source_count fact(s) with zero sources")
   fi
