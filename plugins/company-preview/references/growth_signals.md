@@ -26,6 +26,7 @@ Section slug: `growth_signals`.
 ## Query pattern
 
 `"<company> hiring OR jobs <year>"`
+`"<company> Glassdoor jobs"` / `"<company> jobs LinkedIn <year>"` — run this one even if the other queries already turned up hiring news; it's the only source for open-role count and headcount, and it's cheap (same page also feeds the risk_flags employee-sentiment check).
 `"<company> layoffs OR hiring freeze last 3 months"` (cross-check against risk_flags — a hiring freeze is a risk flag, not a growth signal)
 `"<company> GPO contract <year>"`
 `"<company> health system partnership last 3 months"`

@@ -134,6 +134,39 @@ assert_contains "mismatch fixture reports facts: 0" "$mismatch_grade" "facts: 0"
 assert_contains "mismatch fixture flags identity mismatch" "$mismatch_grade" "tldr identity-mismatch flagged: yes"
 assert_contains "mismatch fixture result" "$mismatch_grade" "RESULT: PASS"
 
+# --- Fixture 4: bare-homepage source URL, should FAIL ------------------
+# Round-1 regression: medtronic-1 and candid-health-1 both cited a bare
+# domain root (e.g. "https://news.medtronic.com") as a source instead of
+# the specific article — unverifiable, not a real supporting link.
+cat > "$TMP_DIR/homepage.json" <<'EOF'
+{
+  "newsroom_url": "https://acme.com/news",
+  "tldr": "Acme makes widgets. Hiring is up this quarter.",
+  "facts": [
+    {
+      "section": "growth_signals",
+      "text": "Acme expands into general surgery.",
+      "fact_date": "2026-06-03",
+      "group_key": null,
+      "sources": [
+        {"publisher": "Acme Newsroom", "title": null, "url": "https://news.acme.com", "year": 2026},
+        {"publisher": "Trade Rag", "title": "Acme expands", "url": "https://traderag.com/acme-expands", "year": 2026}
+      ]
+    }
+  ]
+}
+EOF
+
+set +e
+grade "$TMP_DIR/homepage.json" "$TMP_DIR/homepage.grade.txt"
+homepage_exit=$?
+set -e
+homepage_grade="$(cat "$TMP_DIR/homepage.grade.txt")"
+
+assert "homepage fixture exit code" "$homepage_exit" "1"
+assert_contains "homepage fixture flags bare-domain source" "$homepage_grade" "bare-homepage URL"
+assert_contains "homepage fixture result" "$homepage_grade" "RESULT: FAIL"
+
 # --- slugify sanity -----------------------------------------------------
 assert "slugify lowercases and dashes" "$(slugify "Cohere Health")" "cohere-health"
 

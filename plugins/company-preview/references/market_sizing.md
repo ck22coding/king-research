@@ -26,3 +26,4 @@ Section slug: `market_sizing`.
 
 - No link → not included.
 - Never invent a TAM or SAM figure. Zero-fact output for this section is common and acceptable — most private, narrow-niche companies won't have a matching third-party market report.
+- `fact_date` still applies here — a market report always has a publication date even when the estimate itself is undated. Use the report's publish year as `YYYY-01-01` if no more specific date is given. Don't leave `fact_date` null just because the market figure is an estimate.

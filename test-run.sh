@@ -84,6 +84,14 @@ grade() {
     failures+=("$zero_source_count fact(s) with zero sources")
   fi
 
+  # A source url with no path (just the domain root) doesn't point at the
+  # specific article — round-1 regression (medtronic-1, candid-health-1).
+  local bare_homepage_count
+  bare_homepage_count=$(jq '[(.facts // [])[].sources[]?.url | select(test("^https?://[^/]+/?$"))] | length' "$json_file")
+  if [[ "$bare_homepage_count" -gt 0 ]]; then
+    failures+=("$bare_homepage_count source(s) with a bare-homepage URL (no article path) — link to the specific article, not the domain root")
+  fi
+
   local avg_links
   if [[ "$fact_count" -gt 0 ]]; then
     avg_links=$(jq '[(.facts // [])[].sources | length] | add / length' "$json_file")
