@@ -116,7 +116,10 @@ grade() {
     failures+=("tldr is empty")
     sentence_count=0
   else
-    sentence_count=$(jq -rn --arg t "$tldr" '$t | split(". ") | length')
+    # Split on a period that ends a sentence (preceded by a lowercase
+    # letter/digit, followed by a capital) — plain split(". ") false-
+    # positives on abbreviations like "U.S." (round-2 regression).
+    sentence_count=$(jq -rn --arg t "$tldr" '$t | [splits("(?<=[a-z0-9])\\.\\s+(?=[A-Z])")] | length')
   fi
 
   local mismatch_flag="no"

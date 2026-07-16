@@ -167,6 +167,24 @@ assert "homepage fixture exit code" "$homepage_exit" "1"
 assert_contains "homepage fixture flags bare-domain source" "$homepage_grade" "bare-homepage URL"
 assert_contains "homepage fixture result" "$homepage_grade" "RESULT: FAIL"
 
+# --- Fixture 5: TL;DR sentence count shouldn't false-split on abbreviations
+# Round-2 regression: medtronic-2's TL;DR is 3 well-formed sentences, but
+# the naive split(". ") counted 4 because "U.S. clearance" contains ". ".
+cat > "$TMP_DIR/abbrev.json" <<'EOF'
+{
+  "newsroom_url": "https://acme.com/news",
+  "tldr": "Acme is a device maker selling to hospitals worldwide. It won first U.S. clearance for its new robot this quarter. In June 2026 it acquired a smaller rival.",
+  "facts": []
+}
+EOF
+
+set +e
+grade "$TMP_DIR/abbrev.json" "$TMP_DIR/abbrev.grade.txt"
+set -e
+abbrev_grade="$(cat "$TMP_DIR/abbrev.grade.txt")"
+
+assert_contains "abbreviation fixture counts 3 sentences, not 4" "$abbrev_grade" "tldr sentences: 3"
+
 # --- slugify sanity -----------------------------------------------------
 assert "slugify lowercases and dashes" "$(slugify "Cohere Health")" "cohere-health"
 
