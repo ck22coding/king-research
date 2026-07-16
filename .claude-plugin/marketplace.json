@@ -1,0 +1,14 @@
+{
+  "name": "king-research",
+  "owner": {
+    "name": "Carter King"
+  },
+  "description": "Claude Code plugin marketplace for the King Research CRM's company-enrichment skills.",
+  "plugins": [
+    {
+      "name": "company-preview",
+      "source": "./plugins/company-preview",
+      "description": "Researches a company (name + domain) and emits a structured JSON research brief across 8 sections: leadership, news, money, growth signals, regulatory, risk flags, segmentation, market sizing."
+    }
+  ]
+}
