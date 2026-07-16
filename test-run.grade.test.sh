@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Unit test for test-run.sh's grade() function, run against fixture JSON
+# (no `claude` invocation, no network, no cost). Exercises the jq-based
+# grading rules directly: run
+#
+#   ./test-run.grade.test.sh
+#
+# Sources test-run.sh for its grade()/slugify() functions only (guarded by
+# a BASH_SOURCE check so `main` doesn't run and no `claude` call happens).
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=test-run.sh
+source "$SCRIPT_DIR/test-run.sh"
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+fail_count=0
+assert() {
+  local desc="$1" got="$2" want="$3"
+  if [[ "$got" != "$want" ]]; then
+    echo "FAIL: $desc — expected [$want], got [$got]"
+    fail_count=$((fail_count + 1))
+  fi
+}
+assert_contains() {
+  local desc="$1" haystack="$2" needle="$3"
+  if [[ "$haystack" != *"$needle"* ]]; then
+    echo "FAIL: $desc — expected to find [$needle]"
+    fail_count=$((fail_count + 1))
+  fi
+}
+
+# --- Fixture 1: well-formed output, should PASS -----------------------
+cat > "$TMP_DIR/good.json" <<'EOF'
+{
+  "newsroom_url": "https://acme.com/news",
+  "tldr": "Acme makes widgets. Hiring is up this quarter.",
+  "facts": [
+    {
+      "section": "leadership",
+      "text": "New CFO hired.",
+      "fact_date": "2026-05-01",
+      "group_key": null,
+      "sources": [
+        {"publisher": "Acme Press", "title": "Acme names CFO", "url": "https://acme.com/news/cfo", "year": 2026},
+        {"publisher": "TradeRag", "title": null, "url": "https://traderag.com/acme-cfo", "year": 2026}
+      ]
+    },
+    {
+      "section": "news",
+      "text": "Product launch.",
+      "fact_date": null,
+      "group_key": "acme-launch",
+      "sources": [
+        {"publisher": "Acme Press", "title": null, "url": "https://acme.com/news/launch", "year": null}
+      ]
+    }
+  ]
+}
+EOF
+
+set +e
+grade "$TMP_DIR/good.json" "$TMP_DIR/good.grade.txt"
+good_exit=$?
+set -e
+good_grade="$(cat "$TMP_DIR/good.grade.txt")"
+
+assert "good fixture exit code" "$good_exit" "0"
+assert_contains "good fixture reports fact count" "$good_grade" "facts: 2"
+assert_contains "good fixture reports leadership count" "$good_grade" "leadership: 1"
+assert_contains "good fixture reports news count" "$good_grade" "news: 1"
+assert_contains "good fixture flags below-target source count" "$good_grade" "below source target (<2 sources): 1"
+assert_contains "good fixture reports validation failures: none" "$good_grade" "validation failures: none"
+assert_contains "good fixture result" "$good_grade" "RESULT: PASS"
+
+# --- Fixture 2: malformed output, should FAIL --------------------------
+cat > "$TMP_DIR/bad.json" <<'EOF'
+{
+  "newsroom_url": null,
+  "tldr": "",
+  "facts": [
+    {
+      "section": "not_a_real_section",
+      "text": "Bogus section.",
+      "fact_date": "05/01/2026",
+      "group_key": null,
+      "sources": [
+        {"publisher": "X", "title": null, "url": "https://x.com/a", "year": null}
+      ]
+    },
+    {
+      "section": "money",
+      "text": "No sources attached.",
+      "fact_date": null,
+      "group_key": null,
+      "sources": []
+    }
+  ]
+}
+EOF
+
+set +e
+grade "$TMP_DIR/bad.json" "$TMP_DIR/bad.grade.txt"
+bad_exit=$?
+set -e
+bad_grade="$(cat "$TMP_DIR/bad.grade.txt")"
+
+assert "bad fixture exit code" "$bad_exit" "1"
+assert_contains "bad fixture flags unknown section" "$bad_grade" "not in the 8-value enum: not_a_real_section"
+assert_contains "bad fixture flags zero-source fact" "$bad_grade" "1 fact(s) with zero sources"
+assert_contains "bad fixture flags bad date" "$bad_grade" "fact_date not null and not YYYY-MM-DD"
+assert_contains "bad fixture flags empty tldr" "$bad_grade" "tldr is empty"
+assert_contains "bad fixture result" "$bad_grade" "RESULT: FAIL"
+
+# --- Fixture 3: identity-mismatch shape (0 facts), should PASS ---------
+cat > "$TMP_DIR/mismatch.json" <<'EOF'
+{
+  "newsroom_url": null,
+  "tldr": "STOP: Medtronic and coherehealth.com do not appear to be the same company — coherehealth.com belongs to Cohere Health, a VC-backed prior-auth startup.",
+  "facts": []
+}
+EOF
+
+set +e
+grade "$TMP_DIR/mismatch.json" "$TMP_DIR/mismatch.grade.txt"
+mismatch_exit=$?
+set -e
+mismatch_grade="$(cat "$TMP_DIR/mismatch.grade.txt")"
+
+assert "mismatch fixture exit code" "$mismatch_exit" "0"
+assert_contains "mismatch fixture reports facts: 0" "$mismatch_grade" "facts: 0"
+assert_contains "mismatch fixture flags identity mismatch" "$mismatch_grade" "tldr identity-mismatch flagged: yes"
+assert_contains "mismatch fixture result" "$mismatch_grade" "RESULT: PASS"
+
+# --- slugify sanity -----------------------------------------------------
+assert "slugify lowercases and dashes" "$(slugify "Cohere Health")" "cohere-health"
+
+if [[ "$fail_count" -eq 0 ]]; then
+  echo "ALL PASS (grade() + slugify unit tests)"
+  exit 0
+else
+  echo "$fail_count assertion(s) failed"
+  exit 1
+fi
