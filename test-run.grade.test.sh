@@ -51,7 +51,7 @@ cat > "$TMP_DIR/good.json" <<'EOF'
     {
       "section": "news",
       "text": "Product launch.",
-      "fact_date": null,
+      "fact_date": "2026-06-15",
       "group_key": "acme-launch",
       "sources": [
         {"publisher": "Acme Press", "title": null, "url": "https://acme.com/news/launch", "year": null}
@@ -111,6 +111,7 @@ assert "bad fixture exit code" "$bad_exit" "1"
 assert_contains "bad fixture flags unknown section" "$bad_grade" "not in the 8-value enum: not_a_real_section"
 assert_contains "bad fixture flags zero-source fact" "$bad_grade" "1 fact(s) with zero sources"
 assert_contains "bad fixture flags bad date" "$bad_grade" "fact_date not null and not YYYY-MM-DD"
+assert_contains "bad fixture flags undated fact" "$bad_grade" "null fact_date"
 assert_contains "bad fixture flags empty tldr" "$bad_grade" "tldr is empty"
 assert_contains "bad fixture result" "$bad_grade" "RESULT: FAIL"
 
@@ -164,8 +165,37 @@ set -e
 homepage_grade="$(cat "$TMP_DIR/homepage.grade.txt")"
 
 assert "homepage fixture exit code" "$homepage_exit" "1"
-assert_contains "homepage fixture flags bare-domain source" "$homepage_grade" "bare-homepage URL"
+assert_contains "homepage fixture flags bare-domain source" "$homepage_grade" "bare-homepage"
 assert_contains "homepage fixture result" "$homepage_grade" "RESULT: FAIL"
+
+# --- Fixture 4b: news-index source URL (not an article), should FAIL ----
+cat > "$TMP_DIR/index.json" <<'EOF'
+{
+  "newsroom_url": "https://acme.com/news",
+  "tldr": "Acme makes widgets. Hiring is up this quarter.",
+  "facts": [
+    {
+      "section": "news",
+      "text": "Acme launched a product.",
+      "fact_date": "2026-06-03",
+      "group_key": null,
+      "sources": [
+        {"publisher": "Acme Newsroom", "title": null, "url": "https://acme.com/press/", "year": 2026},
+        {"publisher": "Trade Rag", "title": "Acme launches", "url": "https://traderag.com/acme-launch", "year": 2026}
+      ]
+    }
+  ]
+}
+EOF
+
+set +e
+grade "$TMP_DIR/index.json" "$TMP_DIR/index.grade.txt"
+index_exit=$?
+set -e
+index_grade="$(cat "$TMP_DIR/index.grade.txt")"
+
+assert "index fixture exit code" "$index_exit" "1"
+assert_contains "index fixture flags index-page source" "$index_grade" "index URL"
 
 # --- Fixture 5: TL;DR sentence count shouldn't false-split on abbreviations
 # Round-2 regression: medtronic-2's TL;DR is 3 well-formed sentences, but

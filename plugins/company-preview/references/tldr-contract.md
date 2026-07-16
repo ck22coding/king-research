@@ -18,4 +18,6 @@ Source: `BUILD.md` "TL;DR contract" (2026-07-15). Every `tldr` field must follow
 
 **3-sentence (qualifying event in the last 3 months):**
 
-> Medtronic is a Minneapolis-based medical device manufacturer spanning cardiovascular, neuroscience, medical-surgical, and diabetes portfolios. Headlines over the past year show continued FDA clearances and steady product launches across its core segments. In the last three months, Medtronic announced [acquisition/partnership], per [source].
+> Medtronic is a Minneapolis-based medical device manufacturer spanning cardiovascular, neuroscience, medical-surgical, and diabetes portfolios. Headlines over the past year show continued FDA clearances and steady product launches across its core segments. In the last three months, Medtronic announced its acquisition of Acme Surgical Robotics, per the company newsroom.
+
+**Exception — identity mismatch:** when the name/domain identity check fails, `tldr` is the single `STOP:` sentence explaining the mismatch and `facts` is empty. The 3-sentence contract does not apply to that output.

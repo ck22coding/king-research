@@ -8,6 +8,7 @@
   "properties": {
     "newsroom_url": {
       "type": ["string", "null"],
+      "pattern": "^https?://",
       "description": "The company's press/news page, discovered if not already known. Null if none found."
     },
     "tldr": {
@@ -60,7 +61,8 @@
                   "type": ["string", "null"]
                 },
                 "url": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^https?://"
                 },
                 "year": {
                   "type": ["integer", "null"]

@@ -87,9 +87,9 @@ grade() {
   # A source url with no path (just the domain root) doesn't point at the
   # specific article — round-1 regression (medtronic-1, candid-health-1).
   local bare_homepage_count
-  bare_homepage_count=$(jq '[(.facts // [])[].sources[]?.url | select(test("^https?://[^/]+/?$"))] | length' "$json_file")
+  bare_homepage_count=$(jq '[(.facts // [])[].sources[]?.url | select(test("^https?://[^/]+/?$") or test("^https?://[^/]+/(news|press|newsroom|media|blog|press-releases|insights)/?$"; "i"))] | length' "$json_file")
   if [[ "$bare_homepage_count" -gt 0 ]]; then
-    failures+=("$bare_homepage_count source(s) with a bare-homepage URL (no article path) — link to the specific article, not the domain root")
+    failures+=("$bare_homepage_count source(s) with a bare-homepage/index URL (no article path) — link to the specific article, not the domain root or a news index")
   fi
 
   local avg_links
@@ -105,6 +105,11 @@ grade() {
   if [[ "$bad_dates_count" -gt 0 ]]; then
     failures+=("$bad_dates_count fact(s) with fact_date not null and not YYYY-MM-DD")
   fi
+  # DESIGN.md: "Every item is date-labeled" — a null fact_date fails grading.
+  # (Schema stays nullable to mirror the DB column; the grader is the bar.)
+  if [[ "$fact_count" -gt 0 && "$dated_count" -lt "$fact_count" ]]; then
+    failures+=("$((fact_count - dated_count)) fact(s) with null fact_date — every fact must be dated (label approximate dates in the text)")
+  fi
   if [[ "$fact_count" -gt 0 ]]; then
     pct_dated=$(jq -n --argjson d "$dated_count" --argjson t "$fact_count" '(($d / $t) * 100 | floor)')
   else
@@ -119,7 +124,7 @@ grade() {
     # Split on a period that ends a sentence (preceded by a lowercase
     # letter/digit, followed by a capital) — plain split(". ") false-
     # positives on abbreviations like "U.S." (round-2 regression).
-    sentence_count=$(jq -rn --arg t "$tldr" '$t | [splits("(?<=[a-z0-9])\\.\\s+(?=[A-Z])")] | length')
+    sentence_count=$(jq -rn --arg t "$tldr" '$t | [splits("(?<=[a-z0-9])[.!?]\\s+(?=[A-Z])")] | length')
   fi
 
   local mismatch_flag="no"
@@ -166,6 +171,21 @@ main() {
   fi
   local name="$1" domain="$2" newsroom="$3" run="$4"
 
+  # These values are interpolated into the claude prompt's key="value"
+  # fields — reject anything that could break out of them (codex review).
+  if [[ "$name" == *'"'* || "$name" == *$'\n'* ]]; then
+    echo "ERROR: company name must not contain double quotes or newlines" >&2
+    exit 2
+  fi
+  if [[ ! "$domain" =~ ^[A-Za-z0-9.-]+$ ]]; then
+    echo "ERROR: domain must be a bare domain (letters/digits/dots/dashes only)" >&2
+    exit 2
+  fi
+  if [[ -n "$newsroom" && ! "$newsroom" =~ ^https?://[^\"[:space:]]+$ ]]; then
+    echo "ERROR: newsroom_url must be an http(s) URL with no quotes or whitespace" >&2
+    exit 2
+  fi
+
   mkdir -p "$TEST_RUNS_DIR"
 
   local slug raw_file out_file grade_file
@@ -187,6 +207,14 @@ main() {
     --json-schema "$(cat "$SCHEMA_FILE")" \
     > "$raw_file"
 
+  # Fail loudly when there's no structured_output — otherwise a CLI error or
+  # schema refusal writes `null` here and grades as "missing keys", hiding
+  # the real failure (codex review).
+  if ! jq -e '(type == "array") and ((.[-1].structured_output? | type) == "object")' "$raw_file" >/dev/null 2>&1; then
+    echo "FATAL: no structured_output in raw output (CLI error or schema refusal) — see $raw_file" >&2
+    jq -r 'if type == "array" then (.[-1].result // "no result field") else . end' "$raw_file" 2>/dev/null | head -5 >&2 || true
+    exit 1
+  fi
   jq '.[-1].structured_output' "$raw_file" > "$out_file"
 
   echo ""

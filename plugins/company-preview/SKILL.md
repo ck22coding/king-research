@@ -68,7 +68,7 @@ These apply to every fact in every section, no exceptions:
 - Every link must point at the specific article/page that supports the fact — never a bare homepage or section-index URL (e.g. `https://news.medtronic.com` on its own). If the specific URL can't be found, don't use the homepage as a stand-in — search for the actual article or drop that source.
 - No link → the item is not included. Ever.
 - "Nothing found" is a valid result for any section — omit facts for that section entirely. Never pad with filler to look complete.
-- Every fact carries a `fact_date`.
+- Every fact carries a `fact_date` (YYYY-MM-DD). Use the primary source's publication date; if only a month or year is known, use its first day and add "(date approximate)" to the fact text. Never invent day-level precision silently.
 - Rumors and unconfirmed reports are labeled "rumor" in the fact text itself, and still carry a source link.
 - Private-company financials (revenue, valuation, headcount, growth rate) are labeled as estimates with the source named in the text — never stated as bare fact.
 - Zero invented numbers. If you can't cite it, don't state it.
