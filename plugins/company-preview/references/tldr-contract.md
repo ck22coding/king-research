@@ -9,6 +9,7 @@ Source: `BUILD.md` "TL;DR contract" (2026-07-15). Every `tldr` field must follow
 - [ ] Sentence 3 — **only if applicable**: acquisitions or partnerships in the last 3 months. Omit the sentence entirely if none — do not pad to 3 sentences.
 - [ ] Every claim in the TL;DR traces back to a fact already in the `facts` array. No new information invented for the summary.
 - [ ] No filler, no marketing language ("industry-leading", "innovative") — plain statements only.
+- [ ] Tone matches the report's professional register (see the tone research at `~/Research/methodology-reusable/2026-07-22-research-report-tone-conventions/`): third person, active voice, no hedge words on reported facts, no unsupported adjectives. Sentence 1 may use the PitchBook-style categorical form where it reads naturally ("Provider of X software for Y customers…"), otherwise a plain subject-verb identity sentence.
 
 ## Examples
 
