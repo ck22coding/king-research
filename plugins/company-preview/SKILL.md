@@ -14,6 +14,7 @@ Arrive as key=value pairs after the `/company-preview` trigger:
 - `name` — company name. **Required.**
 - `domain` — company website domain (e.g. `acme.com`). **Required.**
 - `newsroom_url` — the company's press/news page, if already known. **Optional.** Missing, empty, or explicitly `null` all mean "unknown" — treat as null and run newsroom discovery (step 3).
+- `known_urls` — comma-separated list of source URLs already suggested for this company in a prior run (accepted or rejected both count). **Optional.** Missing/empty means nothing suggested yet.
 
 ## 2. Identity check — do this FIRST, before any other step
 
@@ -59,6 +60,7 @@ If the target is privately held (most targets are — see `BUILD.md`), also read
 - If the newsroom pass and the external pass surface the same underlying story (e.g. a funding round covered by both the company's own press release and TechCrunch), merge them into **one fact** with multiple sources, not two facts.
 - Give that fact a `group_key`: a short slug, e.g. `<company-slug>-<short-topic>` (`cohere-health-series-c`, `medtronic-fda-clearance-q3`).
 - Distinct stories get distinct `group_key`s, or `null` if there's nothing else to group it with. Never reuse a `group_key` across unrelated stories just to fill the field.
+- If `known_urls` was given: a fact whose only sources are already in that list isn't new — drop it, and don't burn a search re-fetching a URL you already have. This is a budget hint, not the authoritative check (the runner de-dupes independently) — still report a story if you find it under a genuinely new URL.
 
 ## 7. Sourcing rules — non-negotiable
 
