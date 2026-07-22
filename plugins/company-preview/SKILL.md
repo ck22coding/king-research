@@ -100,8 +100,10 @@ These apply to every fact in every section, no exceptions:
   layoffs / lawsuit; **6-8** significant partnership, major product launch, large
   contract win, exec hire; **4-5** clinical or regulatory milestone, expansion,
   notable award; **1-3** conference appearance, routine PR, minor personnel note.
-  (Rank in the report = mean(recency, importance); recency is derived from
-  `fact_date` at render time, so score importance alone here.)
+  (Report ordering, for context: recency is a hard per-section window gate at
+  render time, and the runner re-ranks each section with a dedicated Sonnet
+  pass after every enrichment — so the score you emit here is the initial /
+  fallback order, not the final word. Score it honestly anyway.)
 - **`stats`** (object or null, required): the structured numbers a source actually
   states, in the per-type shape documented in `references/output-schema.json`
   (funding, acquisition, partnership, public_fin, leadership, growth). Omit keys no
