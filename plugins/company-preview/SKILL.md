@@ -1,6 +1,6 @@
 ---
 name: company-preview
-description: Research a company via the /company-preview trigger — inputs are name (required), domain (required), newsroom_url (optional, nullable) — and emit a structured JSON research brief across 8 sections (leadership, news, money, growth_signals, regulatory, risk_flags, segmentation, market_sizing). Web search/fetch only; never writes files or runs shell commands.
+description: Research a company via the /company-preview trigger — inputs are name (required), domain (required), newsroom_url (optional, nullable) — and emit a structured JSON research brief across 6 sections (leadership, acquisitions_partnerships, news, financials, growth_signals, risk_flags), each fact scored for importance and carrying structured stats. Web search/fetch only; never writes files or runs shell commands.
 ---
 
 # Company Preview
@@ -34,35 +34,53 @@ Arrive as key=value pairs after the `/company-preview` trigger:
 - Put whatever you find in the output `newsroom_url` field, so the runner can save it back. If genuinely nothing exists, set `newsroom_url: null` — do not guess a URL.
 - If `newsroom_url` was given as input, skip discovery and echo it back unchanged in the output.
 
-## 4. Newsroom pass
+## 4. Sections & freshness windows
 
-- Read the newsroom's headlines and articles (roughly the last 12 months; recent-first).
-- Sort each item that's usable into one of the 8 sections as a candidate fact: `leadership`, `news`, `money`, `growth_signals`, `regulatory`, `risk_flags`, `segmentation`, `market_sizing`. Items that don't fit any section (generic marketing copy, unrelated content) are dropped, not forced in.
-- These are candidates — they still need sourcing per step 7 before they're kept.
+The 6 sections and their per-section date windows (2026-07-17 PDF pivot §C — the
+windows drive inclusion automatically, so the reader gets the right recency without
+curating). A fact whose `fact_date` falls outside its section's window is dropped,
+not emitted:
 
-## 5. Per-section external pass
+| Section slug | Window |
+|---|---|
+| `leadership` | last **6 months** |
+| `acquisitions_partnerships` | last **12 months** |
+| `news` | last **6 months**, prefer the most recent |
+| `financials` | public: the most recent quarter · private: the most recent funding round |
+| `growth_signals` | last **3 months** |
+| `risk_flags` | last **6 months** |
 
-For each of the 8 sections, open its reference file and run its search tactics for third-party coverage (press, trade publications, regulatory databases, job boards — whatever that section calls for):
+FDA/CMS/reimbursement items go in `news` (the old regulatory section folded in);
+M&A and strategic partnerships go in `acquisitions_partnerships`, never in `news`
+or `financials`.
+
+## 5. Newsroom pass
+
+- Read the newsroom's headlines and articles (within the windows above; recent-first).
+- Sort each usable item into one of the 6 sections as a candidate fact. Items that don't fit any section (generic marketing copy, unrelated content) are dropped, not forced in.
+- These are candidates — they still need sourcing per step 8 before they're kept.
+
+## 6. Per-section external pass
+
+For each of the 6 sections, open its reference file and run its search tactics for third-party coverage (press, trade publications, regulatory databases, job boards — whatever that section calls for):
 
 - `references/leadership.md`
+- `references/acquisitions_partnerships.md`
 - `references/news.md`
-- `references/money.md`
+- `references/financials.md`
 - `references/growth_signals.md`
-- `references/regulatory.md`
 - `references/risk_flags.md`
-- `references/segmentation.md`
-- `references/market_sizing.md`
 
 If the target is privately held (most targets are — see `BUILD.md`), also read `references/private-company-playbook.md` for substitute sources (funding press, job boards, LinkedIn, conference programs, case studies, local business journals) in place of public filings.
 
-## 6. Group + dedup
+## 7. Group + dedup
 
 - If the newsroom pass and the external pass surface the same underlying story (e.g. a funding round covered by both the company's own press release and TechCrunch), merge them into **one fact** with multiple sources, not two facts.
 - Give that fact a `group_key`: a short slug, e.g. `<company-slug>-<short-topic>` (`cohere-health-series-c`, `medtronic-fda-clearance-q3`).
 - Distinct stories get distinct `group_key`s, or `null` if there's nothing else to group it with. Never reuse a `group_key` across unrelated stories just to fill the field.
 - If `known_urls` was given: a fact whose only sources are already in that list isn't new — drop it, and don't burn a search re-fetching a URL you already have. This is a budget hint, not the authoritative check (the runner de-dupes independently) — still report a story if you find it under a genuinely new URL.
 
-## 7. Sourcing rules — non-negotiable
+## 8. Sourcing rules — non-negotiable
 
 These apply to every fact in every section, no exceptions:
 
@@ -75,7 +93,22 @@ These apply to every fact in every section, no exceptions:
 - Private-company financials (revenue, valuation, headcount, growth rate) are labeled as estimates with the source named in the text — never stated as bare fact.
 - Zero invented numbers. If you can't cite it, don't state it.
 
-## 8. Emit JSON only
+## 9. Score + stats — every fact
+
+- **`importance`** (0-10, required) from the fixed rubric — human taste decides the
+  scale, don't re-derive it: **9-10** acquisition / major funding / CEO change /
+  layoffs / lawsuit; **6-8** significant partnership, major product launch, large
+  contract win, exec hire; **4-5** clinical or regulatory milestone, expansion,
+  notable award; **1-3** conference appearance, routine PR, minor personnel note.
+  (Rank in the report = mean(recency, importance); recency is derived from
+  `fact_date` at render time, so score importance alone here.)
+- **`stats`** (object or null, required): the structured numbers a source actually
+  states, in the per-type shape documented in `references/output-schema.json`
+  (funding, acquisition, partnership, public_fin, leadership, growth). Omit keys no
+  source states — a valuation is only ever set when an article states it outright,
+  never derived. Facts with no stat shape (e.g. a risk flag) carry `stats: null`.
+
+## 10. Emit JSON only
 
 Output via the schema-enforced structured output, matching `references/output-schema.json` exactly. No prose commentary outside the JSON — no preamble, no summary, no "here's what I found."
 

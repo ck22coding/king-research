@@ -4,11 +4,13 @@ Section slug: `news`.
 
 ## Coverage checklist (data-checklist.md, verbatim)
 
-- [ ] Recent company news (last 6–12 months)
+- [ ] Recent company news (freshness window: last 6 months, most recent first)
 - [ ] Product launches, breakthroughs, clinical/tech milestones
-- [ ] Partnerships and alliances
 - [ ] Market or geographic expansions
 - [ ] Conference presence (exhibiting or speaking — HIMSS, JPM, specialty meetings)
+- [ ] Regulatory & reimbursement news (folded in from the old regulatory section — FDA clearances/approvals/recalls/warning letters, CMS/payer coverage changes)
+
+**Boundary:** acquisitions and partnerships belong in `acquisitions_partnerships`, not here — if a story is fundamentally an acquisition or a strategic partnership, file it there.
 
 ## Search tactics
 
@@ -26,10 +28,15 @@ Section slug: `news`.
 
 `"<company> news <year>"`
 `"<company> product launch <year>"`
-`"<company> partnership OR alliance last 3 months"`
 `"<company> HIMSS <year>"`
 `"<company> JPM Healthcare Conference <year>"`
 `"<company> expands OR opens last 3 months"`
+
+**Regulatory/reimbursement tactics** (from the retired regulatory section):
+- FDA primary sources: 510(k) database, PMA database, recalls/enforcement reports, warning-letters database (all searchable by company). Trade press (MedTech Dive, Fierce Biotech, RAPS Regulatory Focus) picks these up fast and cites well.
+- CMS/payer: CMS.gov coverage determinations and rule announcements; named payers' policy-update pages; Healthcare Dive / Fierce Healthcare for reimbursement coverage naming the company.
+- Query patterns: `"<company> FDA clearance OR approval <year>"`, `"<company> CMS reimbursement <year>"`.
+- Date regulatory items precisely — FDA/CMS records carry exact dates.
 
 ## Notes
 

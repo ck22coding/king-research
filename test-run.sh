@@ -27,7 +27,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="$SCRIPT_DIR/plugins/company-preview"
 SCHEMA_FILE="$PLUGIN_DIR/references/output-schema.json"
 TEST_RUNS_DIR="$SCRIPT_DIR/../test-runs"
-SECTIONS=(leadership news money growth_signals regulatory risk_flags segmentation market_sizing)
+SECTIONS=(leadership acquisitions_partnerships news financials growth_signals risk_flags)
 
 slugify() {
   echo "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//'
@@ -73,7 +73,7 @@ grade() {
     "$json_file" 2>/dev/null || true)
   if [[ -n "$bad_sections" ]]; then
     while IFS= read -r bs; do
-      failures+=("fact.section not in the 8-value enum: $bs")
+      failures+=("fact.section not in the section enum: $bs")
     done <<< "$bad_sections"
   fi
 

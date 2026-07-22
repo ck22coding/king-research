@@ -1,13 +1,20 @@
-# Money — research prompt
+# Financials — research prompt
 
-Section slug: `money`.
+Section slug: `financials` (renamed from `money`, 2026-07-17 PDF pivot §B).
 
-## Coverage checklist (data-checklist.md, verbatim)
+## Freshness window
 
-- [ ] Financial performance (public companies: earnings; private: labeled estimates only — never invented numbers)
-- [ ] Funding rounds and investor announcements
-- [ ] M&A activity or divestitures
+- **Public company**: the most recent quarterly report — near-term quarterly beats an older annual (§B). Include guidance changes and stock repurchase / buyback programs here.
+- **Private company**: the most recent funding round — amount raised + participating investors, plus cumulative total raised if a source states it. (No PitchBook access — pull from press releases / news.)
+
+## Coverage checklist
+
+- [ ] Financial performance (public: latest quarter's earnings; private: labeled estimates only — never invented numbers)
+- [ ] Funding rounds and investor announcements (private)
+- [ ] Stock repurchase / buyback programs (public)
 - [ ] Ownership structure (PE-backed / VC-backed / founder-owned)
+
+**Boundary:** M&A activity and divestitures now belong in `acquisitions_partnerships`, not here.
 
 ## Search tactics
 
@@ -19,20 +26,17 @@ Section slug: `money`.
 - SEC Form D filings (private placement notices) when accessible, for round-size confirmation.
 - **PE / VC / founder-owned**: infer ownership structure from funding-round press (who's the lead investor, is it a PE buyout vs. VC growth round) and cite the announcement that names the investor. If no funding press exists, check the company's own "About/Investors" page for an ownership statement.
 
-**M&A / divestitures**: search the acquirer's press release too — acquisitions are usually announced by both sides, giving two independent sources for the same group_key. Watch for "acquires", "divests", "sells its <division>", "merger".
-
 **Labeling rule**: every private-company financial or valuation figure must read "~$X (estimated based on <source>)" — never stated as bare fact. If sources disagree, cite both and give the range instead of picking one.
 
 ## Query pattern
 
 `"<company> funding round <year>"`
 `"<company> raises OR closes <year>"`
-`"<company> acquires OR acquired by last 3 months"`
 `"<company> earnings <year>"` (public only)
 `"<company> investor <year>"`
 
 ## Notes
 
 - No link → not included.
-- "Nothing found" is valid for money on a small, quiet private company — do not backfill with a guess.
+- "Nothing found" is valid for financials on a small, quiet private company — do not backfill with a guess.
 - Unconfirmed funding talk or M&A speculation is a rumor — label it "rumor" in the text, still carry a source link.
