@@ -108,7 +108,7 @@ set -e
 bad_grade="$(cat "$TMP_DIR/bad.grade.txt")"
 
 assert "bad fixture exit code" "$bad_exit" "1"
-assert_contains "bad fixture flags unknown section" "$bad_grade" "not in the 8-value enum: not_a_real_section"
+assert_contains "bad fixture flags unknown section" "$bad_grade" "not in the section enum: not_a_real_section"
 assert_contains "bad fixture flags zero-source fact" "$bad_grade" "1 fact(s) with zero sources"
 assert_contains "bad fixture flags bad date" "$bad_grade" "fact_date not null and not YYYY-MM-DD"
 assert_contains "bad fixture flags undated fact" "$bad_grade" "null fact_date"
