@@ -73,6 +73,21 @@ For each of the 6 sections, open its reference file and run its search tactics f
 
 If the target is privately held (most targets are — see `BUILD.md`), also read `references/private-company-playbook.md` for substitute sources (funding press, job boards, LinkedIn, conference programs, case studies, local business journals) in place of public filings.
 
+### Per-section research budget (soft cap)
+
+Each section gets a rough web-fetch budget. Spend up to it, then stop and move on — extra depth past the budget rarely changes the top facts and just burns tokens and wall-clock. Stop *early* whenever the coverage checklist is satisfied or "nothing found" is clearly the honest answer; hitting the cap is a ceiling, never a target.
+
+| Section | Web-fetch budget | Notes |
+|---|---|---|
+| `leadership` | ~4 | narrow 6-month window |
+| `news` | ~6 | running list, but recency-bounded — don't sprawl past 6 months |
+| `growth_signals` | ~4 | narrow 3-month window |
+| `risk_flags` | ~5 | |
+| `acquisitions_partnerships` | ~6 | |
+| `financials` | ~8 | deepest: filings + funding press |
+
+Budgets are per section and additive; the identity check (step 2), newsroom discovery (step 3), and newsroom pass (step 5) sit outside them. The runner also enforces a hard wall-clock timeout — this budget keeps any single section from eating the whole run before the others get their turn.
+
 ## 7. Group + dedup
 
 - If the newsroom pass and the external pass surface the same underlying story (e.g. a funding round covered by both the company's own press release and TechCrunch), merge them into **one fact** with multiple sources, not two facts.
