@@ -1,6 +1,6 @@
 ---
 name: company-preview
-description: Research a company via the /company-preview trigger — inputs are name (required), domain (required), newsroom_url (optional, nullable) — and emit a structured JSON research brief across 6 sections (leadership, acquisitions_partnerships, news, financials, growth_signals, risk_flags), each fact scored for importance and carrying structured stats. Web search/fetch only; never writes files or runs shell commands.
+description: Research a company via the /company-preview trigger — inputs are name (required), domain (required), newsroom_url (optional, nullable), and sections (optional — omit for the full run, `scout` for the identity/newsroom/public-private pass, or section slugs to research just those) — and emit a structured JSON research brief across 6 sections (leadership, acquisitions_partnerships, news, financials, growth_signals, risk_flags), each fact scored for importance and carrying structured stats. Web search/fetch only; never writes files or runs shell commands.
 ---
 
 # Company Preview
@@ -15,8 +15,71 @@ Arrive as key=value pairs after the `/company-preview` trigger:
 - `domain` — company website domain (e.g. `acme.com`). **Required.**
 - `newsroom_url` — the company's press/news page, if already known. **Optional.** Missing, empty, or explicitly `null` all mean "unknown" — treat as null and run newsroom discovery (step 3).
 - `known_urls` — comma-separated list of source URLs already suggested for this company in a prior run (accepted or rejected both count). **Optional.** Missing/empty means nothing suggested yet.
+- `sections` — which part of the work to do. **Optional.** Missing/empty means the full run (all 6 sections, steps 2-10 in order). See step 1a.
+- `fetch_budget` — integer web-fetch budget for THIS call, overriding the per-section table in step 6. **Optional.** Applies per section when `sections` names more than one.
+- `company_type` — `public` or `private`, already determined by the caller. **Optional.** When given, skip re-deriving it (use it to decide whether to read `references/private-company-playbook.md`).
+- `context_brief` — 1-2 sentences of cross-cutting context about the company from the caller. **Optional.** Background only — it orients the research, it is never itself a fact and is never cited.
+
+## 1a. Run mode — read this before anything else
+
+`sections` selects one of three modes. They exist so a caller can split the work across
+several bounded calls instead of one long one; the research rules themselves are
+identical in every mode.
+
+| `sections` | Mode | Do these steps |
+|---|---|---|
+| *(unset/empty)* | **Full run** (default, unchanged) | 2 → 10, all 6 sections |
+| `scout` | **Scout** | step 2, step 3, and a public/private call — nothing else |
+| one or more section slugs | **Per-section** | steps 5-10 for *only* those sections |
+
+`scout` is a reserved value, not a section name — never treat it as a section slug.
+
+**Scout mode (`sections=scout`).** Do the identity check (step 2) and newsroom discovery
+(step 3), classify the company as `public` (listed on a public exchange, files with a
+securities regulator) or `private` (everything else, including subsidiaries of public
+companies — the operating entity is what's being researched), and write a 1-2 sentence
+`context_brief` saying what the company is/does plus any cross-cutting signal a later
+section pass should know. Run **no** section research and emit **no** facts. Spend ~2
+web fetches total; this is a cheap orienting pass, not a research task. Output shape:
+
+```json
+{
+  "identity_ok": true,
+  "canonical_name": "…",
+  "domain": "…",
+  "newsroom_url": "… or null",
+  "company_type": "public",
+  "context_brief": "…",
+  "stop_reason": null
+}
+```
+
+On an identity mismatch, emit `identity_ok: false` with `stop_reason` set to the same
+plain-language explanation step 2 describes, and leave the rest best-effort. The caller
+stops the whole job there — do not research either company.
+
+**Per-section mode (`sections=news,financials`).** The caller has already run the scout,
+so **skip step 2 (identity check) and step 3 (newsroom discovery) entirely** — trust
+`name`, `domain`, and `newsroom_url` as given. Do step 5 (newsroom pass) and step 6
+(external pass) for *only* the named sections, then steps 7-9 for the facts you found.
+Emit **no `tldr`** (the caller writes it after merging every section) and no
+`newsroom_url` (the scout already supplied it). Output shape:
+
+```json
+{ "section": "news", "facts": [ … ], "notes": "… or null" }
+```
+
+`notes` is one short line for the caller's log — coverage gaps, why a section came back
+empty, anything odd. Not a fact, never rendered. When `sections` names several sections,
+the caller supplies a schema that accepts them; follow it.
+
+Cross-section grouping is **not** your job in per-section mode — the caller merges and
+de-dupes across sections. Apply step 7's grouping only *within* the section you were
+given.
 
 ## 2. Identity check — do this FIRST, before any other step
+
+*(Full run and `sections=scout` only — per-section mode skips this; the scout already did it.)*
 
 `name` and `domain` must plausibly be the same company. Check this before touching the newsroom, before any per-section search, before anything else.
 
@@ -29,6 +92,8 @@ Arrive as key=value pairs after the `/company-preview` trigger:
 - If they match (including reasonable cases — a holding-company name vs. a product-brand domain that's genuinely the same business, a regional TLD, etc.), proceed to step 3.
 
 ## 3. Newsroom discovery (only when `newsroom_url` is null)
+
+*(Full run and `sections=scout` only — per-section mode skips this.)*
 
 - Search for the company's press/newsroom page: `"<domain> press"`, `"<domain> newsroom"`, `"<company> news"`, or check `<domain>/news`, `<domain>/press`, `<domain>/newsroom` directly.
 - Put whatever you find in the output `newsroom_url` field, so the runner can save it back. If genuinely nothing exists, set `newsroom_url: null` — do not guess a URL.
@@ -57,12 +122,12 @@ or `financials`.
 ## 5. Newsroom pass
 
 - Read the newsroom's headlines and articles (within the windows above; recent-first).
-- Sort each usable item into one of the 6 sections as a candidate fact. Items that don't fit any section (generic marketing copy, unrelated content) are dropped, not forced in.
+- Sort each usable item into one of the 6 sections as a candidate fact. Items that don't fit any section (generic marketing copy, unrelated content) are dropped, not forced in. In per-section mode, keep only the items that sort into the section(s) you were given and ignore the rest — another call is covering them.
 - These are candidates — they still need sourcing per step 8 before they're kept.
 
 ## 6. Per-section external pass
 
-For each of the 6 sections, open its reference file and run its search tactics for third-party coverage (press, trade publications, regulatory databases, job boards — whatever that section calls for):
+For each section you were asked for (all 6 on a full run, otherwise just the ones named in `sections`), open its reference file and run its search tactics for third-party coverage (press, trade publications, regulatory databases, job boards — whatever that section calls for):
 
 - `references/leadership.md`
 - `references/acquisitions_partnerships.md`
@@ -71,7 +136,7 @@ For each of the 6 sections, open its reference file and run its search tactics f
 - `references/growth_signals.md`
 - `references/risk_flags.md`
 
-If the target is privately held (most targets are — see `BUILD.md`), also read `references/private-company-playbook.md` for substitute sources (funding press, job boards, LinkedIn, conference programs, case studies, local business journals) in place of public filings.
+If the target is privately held (most targets are — see `BUILD.md`), also read `references/private-company-playbook.md` for substitute sources (funding press, job boards, LinkedIn, conference programs, case studies, local business journals) in place of public filings. When `company_type` was given as an input, use it rather than working it out again.
 
 ### Per-section research budget (soft cap)
 
@@ -87,6 +152,8 @@ Each section gets a rough web-fetch budget. Spend up to it, then stop and move o
 | `financials` | ~8 | deepest: filings + funding press |
 
 Budgets are per section and additive; the identity check (step 2), newsroom discovery (step 3), and newsroom pass (step 5) sit outside them. The runner also enforces a hard wall-clock timeout — this budget keeps any single section from eating the whole run before the others get their turn.
+
+If the `fetch_budget` input is given it **replaces** the number in this table for the sections in this call — the caller is driving one section per call and owns the budget. The table is the fallback when the caller says nothing.
 
 ## 7. Group + dedup
 
@@ -127,9 +194,18 @@ These apply to every fact in every section, no exceptions:
 
 ## 10. Emit JSON only
 
-Output via the schema-enforced structured output, matching `references/output-schema.json` exactly. No prose commentary outside the JSON — no preamble, no summary, no "here's what I found."
+Output via the schema-enforced structured output. No prose commentary outside the JSON —
+no preamble, no summary, no "here's what I found." The caller supplies the schema for the
+mode it asked for; match it exactly:
 
-Read `references/tldr-contract.md` before writing the `tldr` field and follow it exactly (sentence 1 = what the company is/does; sentence 2 = trajectory signal from the headlines; sentence 3 only if there's a qualifying acquisition/partnership in the last 3 months).
+- **Full run** — `references/output-schema.json` (`newsroom_url` + `tldr` + `facts`).
+- **Scout** — the scout shape in step 1a. No `facts`, no `tldr`.
+- **Per-section** — `{ section, facts, notes }`. No `tldr`, no `newsroom_url`.
+
+Individual facts carry the same shape in every mode — `references/output-schema.json`'s
+fact definition is the one source of truth for it.
+
+On a full run, read `references/tldr-contract.md` before writing the `tldr` field and follow it exactly (sentence 1 = what the company is/does; sentence 2 = trajectory signal from the headlines; sentence 3 only if there's a qualifying acquisition/partnership in the last 3 months). Per-section and scout modes emit no `tldr` at all — the caller writes it once, after merging every section.
 
 ## Constraints
 
