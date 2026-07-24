@@ -3,12 +3,17 @@
   "owner": {
     "name": "Carter King"
   },
-  "description": "Claude Code plugin marketplace for the King Research CRM's company-enrichment skills.",
+  "description": "Claude Code plugin marketplace for the King Research CRM's research skills — company enrichment and market assessment.",
   "plugins": [
     {
       "name": "company-preview",
       "source": "./plugins/company-preview",
       "description": "Researches a company (name + domain) and emits a structured JSON research brief across 8 sections: leadership, news, money, growth signals, regulatory, risk flags, segmentation, market sizing."
+    },
+    {
+      "name": "market-jumpstart",
+      "source": "./plugins/market-jumpstart",
+      "description": "Researches a healthcare sub-market (name + geography) and emits a structured JSON research brief across 9 sections: definition, market size, segmentation, vendors, deals, challenges, personas, processes, regulatory. Every figure is third-party sourced — nothing derived or estimated."
     }
   ]
 }

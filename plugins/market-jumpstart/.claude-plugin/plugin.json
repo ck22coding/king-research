@@ -1,0 +1,8 @@
+{
+  "name": "market-jumpstart",
+  "version": "0.1.0",
+  "description": "Researches a healthcare sub-market (name + geography) and emits a structured JSON research brief across 9 sections: definition, market_size, segmentation, vendors, deals, challenges, personas, processes, regulatory. Every figure is third-party sourced — nothing derived or estimated.",
+  "author": {
+    "name": "Carter King"
+  }
+}
