@@ -8,7 +8,7 @@
     {
       "name": "company-preview",
       "source": "./plugins/company-preview",
-      "description": "Researches a company (name + domain) and emits a structured JSON research brief across 8 sections: leadership, news, money, growth signals, regulatory, risk flags, segmentation, market sizing."
+      "description": "Researches a company (name + domain) and emits a structured JSON research brief across 5 sections: leadership, acquisitions and partnerships, financials, growth signals, risk flags."
     },
     {
       "name": "market-jumpstart",

@@ -1,6 +1,6 @@
 ---
 name: company-preview
-description: Research a company via the /company-preview trigger — inputs are name (required), domain (required), newsroom_url (optional, nullable), and sections (optional — omit for the full run, `scout` for the identity/newsroom/public-private pass, or section slugs to research just those) — and emit a structured JSON research brief across 6 sections (leadership, acquisitions_partnerships, news, financials, growth_signals, risk_flags), each fact scored for importance and carrying structured stats. Web search/fetch only; never writes files or runs shell commands.
+description: Research a company via the /company-preview trigger — inputs are name (required), domain (required), newsroom_url (optional, nullable), and sections (optional — omit for the full run, `scout` for the identity/newsroom/public-private pass, or section slugs to research just those) — and emit a structured JSON research brief across 5 sections (leadership, acquisitions_partnerships, financials, growth_signals, risk_flags), each fact scored for importance and carrying structured stats. Web search/fetch only; never writes files or runs shell commands.
 ---
 
 # Company Preview
@@ -15,7 +15,7 @@ Arrive as key=value pairs after the `/company-preview` trigger:
 - `domain` — company website domain (e.g. `acme.com`). **Required.**
 - `newsroom_url` — the company's press/news page, if already known. **Optional.** Missing, empty, or explicitly `null` all mean "unknown" — treat as null and run newsroom discovery (step 3).
 - `known_urls` — comma-separated list of source URLs already suggested for this company in a prior run (accepted or rejected both count). **Optional.** Missing/empty means nothing suggested yet.
-- `sections` — which part of the work to do. **Optional.** Missing/empty means the full run (all 6 sections, steps 2-10 in order). See step 1a.
+- `sections` — which part of the work to do. **Optional.** Missing/empty means the full run (all 5 sections, steps 2-10 in order). See step 1a.
 - `fetch_budget` — integer web-fetch budget for THIS call, overriding the per-section table in step 6. **Optional.** Applies per section when `sections` names more than one.
 - `company_type` — `public` or `private`, already determined by the caller. **Optional.** When given, skip re-deriving it (use it to decide whether to read `references/private-company-playbook.md`).
 - `context_brief` — 1-2 sentences of cross-cutting context about the company from the caller. **Optional.** Background only — it orients the research, it is never itself a fact and is never cited.
@@ -28,7 +28,7 @@ identical in every mode.
 
 | `sections` | Mode | Do these steps |
 |---|---|---|
-| *(unset/empty)* | **Full run** (default, unchanged) | 2 → 10, all 6 sections |
+| *(unset/empty)* | **Full run** (default, unchanged) | 2 → 10, all 5 sections |
 | `scout` | **Scout** | step 2, step 3, and a public/private call — nothing else |
 | one or more section slugs | **Per-section** | steps 5-10 for *only* those sections |
 
@@ -58,7 +58,7 @@ On an identity mismatch, emit `identity_ok: false` with `stop_reason` set to the
 plain-language explanation step 2 describes, and leave the rest best-effort. The caller
 stops the whole job there — do not research either company.
 
-**Per-section mode (`sections=news,financials`).** The caller has already run the scout,
+**Per-section mode (`sections=growth_signals,financials`).** The caller has already run the scout,
 so **skip step 2 (identity check) and step 3 (newsroom discovery) entirely** — trust
 `name`, `domain`, and `newsroom_url` as given. Do step 5 (newsroom pass) and step 6
 (external pass) for *only* the named sections, then steps 7-9 for the facts you found.
@@ -66,7 +66,7 @@ Emit **no `tldr`** (the caller writes it after merging every section) and no
 `newsroom_url` (the scout already supplied it). Output shape:
 
 ```json
-{ "section": "news", "facts": [ … ], "notes": "… or null" }
+{ "section": "growth_signals", "facts": [ … ], "notes": "… or null" }
 ```
 
 `notes` is one short line for the caller's log — coverage gaps, why a section came back
@@ -101,7 +101,7 @@ given.
 
 ## 4. Sections & freshness windows
 
-The 6 sections and their per-section date windows (2026-07-17 PDF pivot §C — the
+The 5 sections and their per-section date windows (2026-07-17 PDF pivot §C — the
 windows drive inclusion automatically, so the reader gets the right recency without
 curating). A fact whose `fact_date` falls outside its section's window is dropped,
 not emitted:
@@ -110,28 +110,45 @@ not emitted:
 |---|---|
 | `leadership` | last **6 months** |
 | `acquisitions_partnerships` | last **12 months** |
-| `news` | last **6 months**, prefer the most recent |
 | `financials` | public: the most recent quarter · private: the most recent funding round |
-| `growth_signals` | last **3 months** |
+| `growth_signals` | last **6 months** |
 | `risk_flags` | last **6 months** |
 
-FDA/CMS/reimbursement items go in `news` (the old regulatory section folded in);
-M&A and strategic partnerships go in `acquisitions_partnerships`, never in `news`
-or `financials`.
+**There is no general news/announcements section, deliberately** (retired 2026-08-12).
+File every item by what the event fundamentally **is**, never by how it was announced —
+a press release about a partnership is a partnership, not "news". If an item fits none
+of the 5, drop it rather than forcing it in.
+
+Routing rules where events could plausibly land in two places:
+
+- A second named organization is the point of the story → `acquisitions_partnerships`.
+  This wins over everything else, **including when the announcement reads as a customer
+  win, deployment, or go-live.** ("UNC Health selects <company>" is a partnership.)
+- FDA clearances/approvals, CMS or payer coverage **wins** → `growth_signals`.
+  Recalls, warning letters, coverage **denials**, investigations → `risk_flags`.
+  Regulatory items split by which way they cut, not by being regulatory.
+- Product launches, clinical/tech milestones, market or geographic expansion,
+  contract and customer wins with no named partner, hiring/headcount, conference
+  presence → `growth_signals`.
+- Earnings, guidance, funding rounds, valuation, capital structure → `financials`.
+  A funding round is `financials` even though investors are named organizations.
+
+Emit each event **once**, in exactly one section. Do not also file it elsewhere
+"because it's newsworthy" — a duplicate under a second `group_key` survives the
+caller's de-dupe and prints twice.
 
 ## 5. Newsroom pass
 
 - Read the newsroom's headlines and articles (within the windows above; recent-first).
-- Sort each usable item into one of the 6 sections as a candidate fact. Items that don't fit any section (generic marketing copy, unrelated content) are dropped, not forced in. In per-section mode, keep only the items that sort into the section(s) you were given and ignore the rest — another call is covering them.
+- Sort each usable item into one of the 5 sections as a candidate fact, using step 4's routing rules. Items that don't fit any section (generic marketing copy, unrelated content, an announcement whose only content is that an announcement happened) are dropped, not forced in — there is no catch-all section to absorb them. In per-section mode, keep only the items that sort into the section(s) you were given and ignore the rest — another call is covering them.
 - These are candidates — they still need sourcing per step 8 before they're kept.
 
 ## 6. Per-section external pass
 
-For each section you were asked for (all 6 on a full run, otherwise just the ones named in `sections`), open its reference file and run its search tactics for third-party coverage (press, trade publications, regulatory databases, job boards — whatever that section calls for):
+For each section you were asked for (all 5 on a full run, otherwise just the ones named in `sections`), open its reference file and run its search tactics for third-party coverage (press, trade publications, regulatory databases, job boards — whatever that section calls for):
 
 - `references/leadership.md`
 - `references/acquisitions_partnerships.md`
-- `references/news.md`
 - `references/financials.md`
 - `references/growth_signals.md`
 - `references/risk_flags.md`
@@ -145,8 +162,7 @@ Each section gets a rough web-fetch budget. Spend up to it, then stop and move o
 | Section | Web-fetch budget | Notes |
 |---|---|---|
 | `leadership` | ~4 | narrow 6-month window |
-| `news` | ~6 | running list, but recency-bounded — don't sprawl past 6 months |
-| `growth_signals` | ~4 | narrow 3-month window |
+| `growth_signals` | ~6 | widest remit (launches, expansion, regulatory wins, hiring) — took the retired `news` budget |
 | `risk_flags` | ~5 | |
 | `acquisitions_partnerships` | ~6 | |
 | `financials` | ~8 | deepest: filings + funding press |
