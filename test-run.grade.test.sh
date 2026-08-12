@@ -49,7 +49,7 @@ cat > "$TMP_DIR/good.json" <<'EOF'
       ]
     },
     {
-      "section": "news",
+      "section": "growth_signals",
       "text": "Product launch.",
       "fact_date": "2026-06-15",
       "group_key": "acme-launch",
@@ -70,7 +70,7 @@ good_grade="$(cat "$TMP_DIR/good.grade.txt")"
 assert "good fixture exit code" "$good_exit" "0"
 assert_contains "good fixture reports fact count" "$good_grade" "facts: 2"
 assert_contains "good fixture reports leadership count" "$good_grade" "leadership: 1"
-assert_contains "good fixture reports news count" "$good_grade" "news: 1"
+assert_contains "good fixture reports growth_signals count" "$good_grade" "growth_signals: 1"
 assert_contains "good fixture flags below-target source count" "$good_grade" "below source target (<2 sources): 1"
 assert_contains "good fixture reports validation failures: none" "$good_grade" "validation failures: none"
 assert_contains "good fixture result" "$good_grade" "RESULT: PASS"
@@ -175,7 +175,7 @@ cat > "$TMP_DIR/index.json" <<'EOF'
   "tldr": "Acme makes widgets. Hiring is up this quarter.",
   "facts": [
     {
-      "section": "news",
+      "section": "growth_signals",
       "text": "Acme launched a product.",
       "fact_date": "2026-06-03",
       "group_key": null,
