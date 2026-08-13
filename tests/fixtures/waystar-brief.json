@@ -1,0 +1,289 @@
+{
+  "company": "Waystar",
+  "domain": "waystar.com",
+  "company_type": "public",
+  "status_line": "Public — NASDAQ: WAY  ·  Lehi, UT / Louisville, KY",
+  "as_of": "August 12, 2026",
+  "metrics": [
+    {
+      "value": "$319.7M",
+      "label": "Q2'26 REVENUE"
+    },
+    {
+      "value": "+18%",
+      "label": "Q2 YOY GROWTH"
+    },
+    {
+      "value": "$1.10B",
+      "label": "FY2025 REVENUE"
+    },
+    {
+      "value": "1,453",
+      "label": "$100K+ ACV CLIENTS"
+    },
+    {
+      "value": "~111%",
+      "label": "NET REV. RETENTION"
+    }
+  ],
+  "summary": "Waystar provides cloud-based revenue cycle management (RCM) software that healthcare providers and health plans use for billing and claims processing. Second-quarter 2026 revenue grew 18% year-over-year to $319.7 million with 21% adjusted EBITDA growth, marking its ninth consecutive quarter beating both revenue and earnings estimates, while its base of clients generating over $100K in annual contract value (ACV) grew 15% year-over-year to 1,453. In July 2026, AdvancedMD expanded its Waystar-powered revenue cycle offerings for independent medical practices to include AI-driven denial and appeal management, coverage detection, and a 100+-KPI analytics suite.",
+  "sections": [
+    {
+      "slug": "financials",
+      "lead_in": "Waystar crossed $1 billion in annual revenue for the first time in fiscal 2025, and quarterly growth has carried into 2026:",
+      "bullets": [
+        {
+          "label": "FY2025",
+          "text": "revenue of $1,099.3 million, up 17% year over year.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/financials/fy2025"
+          ]
+        },
+        {
+          "label": "Q4 2025",
+          "text": "revenue accelerated to $303.5 million, up 24% year over year.",
+          "fact_date": "2025-12-01",
+          "sources": [
+            "https://example.invalid/fixture/financials/q4-2025"
+          ]
+        },
+        {
+          "label": "2026 guidance",
+          "text": "revenue of $1.274–$1.294 billion; adjusted EBITDA of $530–$540 million.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/financials/2026-guidance"
+          ]
+        },
+        {
+          "label": "Q1 2026",
+          "text": "revenue rose 22% YoY to $313.9 million; net income of $43.3 million ($81.2 million non-GAAP); adjusted EBITDA margin near 43%; net revenue retention around 111% — prompting a reaffirmation of full-year guidance.",
+          "fact_date": "2026-03-01",
+          "sources": [
+            "https://example.invalid/fixture/financials/q1-2026"
+          ]
+        },
+        {
+          "label": "Capital return",
+          "text": "a $200 million share repurchase authorization (May 2026), described by the company as a signal of confidence in its long-term outlook.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/financials/capital-return"
+          ]
+        },
+        {
+          "label": "Ownership",
+          "text": "private-equity sponsors EQT and CPPIB completed their exit via secondary offerings in late 2025, leaving the company widely held rather than sponsor-controlled.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/financials/ownership"
+          ]
+        }
+      ],
+      "closing": "The overall picture is one of strengthening fundamentals — accelerating quarterly growth, expanding margins, and a new capital-return program — with ownership normalizing as legacy financial sponsors depart.",
+      "coverage_note": null
+    },
+    {
+      "slug": "growth_signals",
+      "lead_in": "Waystar is investing most visibly in AI-driven product expansion and enterprise account growth rather than headcount:",
+      "bullets": [
+        {
+          "label": "Beat streak",
+          "text": "Q2 2026 revenue of $319.7 million (+18% YoY) marked a ninth consecutive quarter beating both revenue and earnings estimates.",
+          "fact_date": "2026-06-01",
+          "sources": [
+            "https://example.invalid/fixture/growth_signals/beat-streak"
+          ]
+        },
+        {
+          "label": "Enterprise expansion",
+          "text": "$100K-plus ACV clients grew 15% YoY to 1,453, and the company booked a double-digit number of $1 million-plus ACV deals — including seven-figure expansions at a large nonprofit health system and a 3,000-plus-bed academic medical center.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/growth_signals/enterprise-expansion"
+          ]
+        },
+        {
+          "label": "Hiring is cooling",
+          "text": "third-party estimates from Revelio Labs and Glassdoor put headcount down about 3.3% YoY in 2025 to roughly 1,729 employees, with monthly job postings falling from 148 in 2023 to 111 in 2025.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/growth_signals/hiring-is-cooling"
+          ]
+        },
+        {
+          "label": "Delivery capacity",
+          "text": "the company still lists 38 open implementation-and-integration engineering roles to support delivery.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/growth_signals/delivery-capacity"
+          ]
+        }
+      ],
+      "closing": "The combination points to real commercial momentum built on land-and-expand within existing accounts rather than organizational scaling.",
+      "coverage_note": null
+    },
+    {
+      "slug": "acquisitions_partnerships",
+      "lead_in": "Waystar is shifting from a claims-payments vendor toward a unified clinical-and-financial AI platform through one major acquisition and two expanding partnerships:",
+      "bullets": [
+        {
+          "label": "Iodine Software (closed Oct 1, 2025)",
+          "text": "a $1.25 billion deal ($625 million cash plus ~16.75 million shares) that adds clinical-intelligence software used by more than 1,000 hospitals and expands the addressable market by more than 15%, per the company's estimate.",
+          "fact_date": "2025-10-01",
+          "sources": [
+            "https://example.invalid/fixture/acquisitions_partnerships/iodine-software-closed-oct-1-2025"
+          ]
+        },
+        {
+          "label": "Google Cloud (expanded Mar 2026)",
+          "text": "embeds Gemini models into the AltitudeAI platform, extending a relationship launched in early 2024; the companies cite more than $15 billion in denied claims prevented and a 90% reduction in denial-appeal time.",
+          "fact_date": "2026-03-01",
+          "sources": [
+            "https://example.invalid/fixture/acquisitions_partnerships/google-cloud-expanded-mar-2026"
+          ]
+        },
+        {
+          "label": "AdvancedMD (broadened Jul 2026)",
+          "text": "extends AI-driven denial management, coverage detection, and patient cost estimation to more than 13,000 practices and 850 billing companies processing 9.5 million claims monthly.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/acquisitions_partnerships/advancedmd-broadened-jul-2026"
+          ]
+        }
+      ],
+      "closing": "Collectively the moves address an integration gap that 86% of finance leaders say they still lack, per Waystar's own June 2026 research — though integration workload from the Iodine deal could slow new-vendor onboarding decisions through H2 2026, per January 2026 reporting.",
+      "coverage_note": null
+    },
+    {
+      "slug": "news",
+      "lead_in": "Recent announcements trace a pattern of product expansion followed by external validation:",
+      "bullets": [
+        {
+          "label": "Mar 2026 (HIMSS26)",
+          "text": "showcased its generative-AI denials workflow at the industry's flagship conference.",
+          "fact_date": "2026-03-01",
+          "sources": [
+            "https://example.invalid/fixture/news/mar-2026-himss26"
+          ]
+        },
+        {
+          "label": "Apr 2026",
+          "text": "launched AltitudeAI Recoupment Manager, targeting an estimated $40 billion in annual provider revenue lost to payer post-payment recoupments; early adopters cut reconciliation time by more than 80%.",
+          "fact_date": "2026-04-01",
+          "sources": [
+            "https://example.invalid/fixture/news/apr-2026"
+          ]
+        },
+        {
+          "label": "May 2026",
+          "text": "expanded its footprint with a top-5 national health system.",
+          "fact_date": "2026-05-01",
+          "sources": [
+            "https://example.invalid/fixture/news/may-2026"
+          ]
+        },
+        {
+          "label": "Jul 2026",
+          "text": "KLAS Research rated Waystar the top overall RCM suite vendor, and KeyBanc upgraded the stock to Overweight — citing market-share gains from UnitedHealth's Change Healthcare disruption and noting that 25% of surveyed hospital executives had switched to Waystar.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/news/jul-2026"
+          ]
+        }
+      ],
+      "closing": "The KLAS Research top rating matters most to trajectory, because it is independent validation of Waystar's post-acquisition integration: the report credits a cohesive interface across formerly separate acquired modules and notes that clients using multiple Waystar capabilities see the strongest outcomes. That endorsement directly supports Waystar's land-and-expand sales strategy at a moment when investors are questioning growth durability.",
+      "coverage_note": null
+    },
+    {
+      "slug": "leadership",
+      "lead_in": "Waystar's leadership bench is being rebuilt around public-market financial rigor and deep healthcare-IT product experience:",
+      "bullets": [
+        {
+          "label": "CFO",
+          "text": "Alpana Wegner became CFO effective August 1, 2026, succeeding Steve Oreskovich, who held the role for eight years and is stepping down for personal reasons. Oreskovich remains an advisor through June 15, 2027, which should limit transition risk. Wegner brings more than 25 years of finance and operations experience at publicly traded technology companies, most recently as CFO of Integral Ad Science.",
+          "fact_date": "2026-08-01",
+          "sources": [
+            "https://example.invalid/fixture/leadership/cfo"
+          ]
+        },
+        {
+          "label": "CPO",
+          "text": "a new Chief Product Officer hired from Epic in June 2026 takes charge of product direction during the company's post-Iodine integration push.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/leadership/cpo"
+          ]
+        }
+      ],
+      "closing": "Together the two hires signal a leadership bench being rebuilt around financial discipline and product depth rather than a strategy shift.",
+      "coverage_note": null
+    },
+    {
+      "slug": "risk_flags",
+      "lead_in": "Waystar's stock has repeatedly sold off on strong results, reflecting a market debate over growth durability rather than a fundamental miss:",
+      "bullets": [
+        {
+          "label": "Sell-the-news reaction",
+          "text": "down 8% on July 29, 2026 despite beating Q2 revenue and EPS estimates and raising guidance; down 14% the week after an April 29 Q1 beat; shares were down roughly 38% over the trailing year as of late July.",
+          "fact_date": "2026-07-29",
+          "sources": [
+            "https://example.invalid/fixture/risk_flags/sell-the-news-reaction"
+          ]
+        },
+        {
+          "label": "Growth-mix concern",
+          "text": "investors are focused on decelerating volume-based revenue growth (3% YoY versus 34% subscription growth) and on valuation.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/risk_flags/growth-mix-concern"
+          ]
+        },
+        {
+          "label": "Analyst posture",
+          "text": "Citi, Goldman Sachs, and Raymond James cut price targets after Q1 while keeping positive ratings, and Artisan Partners trimmed its stake, citing weaker demand for volume-based solutions.",
+          "fact_date": "2026-07-01",
+          "sources": [
+            "https://example.invalid/fixture/risk_flags/analyst-posture"
+          ]
+        },
+        {
+          "label": "Legal overhang",
+          "text": "Kaskela Law LLC announced a shareholder investigation on July 16, 2026 over potential securities-law violations tied to “recent corporate actions” — a preliminary law-firm solicitation rather than a filed suit or regulatory action, but added legal-exposure uncertainty on top of the valuation overhang.",
+          "fact_date": "2026-07-16",
+          "sources": [
+            "https://example.invalid/fixture/risk_flags/legal-overhang"
+          ]
+        }
+      ],
+      "closing": "",
+      "coverage_note": null
+    }
+  ],
+  "not_covered": [],
+  "sources": [
+    "Waystar",
+    "PR Newswire",
+    "Becker's Hospital Review",
+    "LinkedIn",
+    "Fierce Healthcare",
+    "Waystar Newsroom",
+    "Waystar Holding Corp. Investor Relations",
+    "AdvancedMD",
+    "Yahoo Finance",
+    "HIT Consultant",
+    "Stock Titan",
+    "GuruFocus",
+    "Business Wire",
+    "HIMSS",
+    "Waystar Investor Relations",
+    "Investing.com",
+    "Wikipedia",
+    "Investors.waystar.com",
+    "StockTitan / SEC 8-K",
+    "ChartMill",
+    "Yahoo Finance (Simply Wall St)",
+    "Chartmill"
+  ]
+}

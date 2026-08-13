@@ -3,12 +3,17 @@
   "owner": {
     "name": "Carter King"
   },
-  "description": "Claude Code plugin marketplace for the King Research CRM's research skills — company enrichment and market assessment.",
+  "description": "Claude Code plugin marketplace for the King Research skills — company briefs and market assessment.",
   "plugins": [
+    {
+      "name": "company-brief",
+      "source": "./plugins/company-brief",
+      "description": "Researches a public or private company (name + domain) and produces a two-page Company Brief as a Word document — financials, growth signals, acquisitions and partnerships, news, leadership, and risk flags, every claim carrying a dated third-party source link."
+    },
     {
       "name": "company-preview",
       "source": "./plugins/company-preview",
-      "description": "Researches a company (name + domain) and emits a structured JSON research brief across 8 sections: leadership, news, money, growth signals, regulatory, risk flags, segmentation, market sizing."
+      "description": "DEPRECATED — superseded by company-brief. Emitted a structured JSON research brief for the King Research CRM runner, which is no longer maintained. Kept so existing installs keep working."
     },
     {
       "name": "market-jumpstart",
