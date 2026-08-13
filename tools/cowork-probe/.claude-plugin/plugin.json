@@ -1,0 +1,5 @@
+{
+  "name": "cowork-probe",
+  "version": "0.0.1",
+  "description": "Diagnostic probe. Present so the probe can report whether this folder is ignored."
+}

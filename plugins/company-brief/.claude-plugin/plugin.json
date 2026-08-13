@@ -1,0 +1,8 @@
+{
+  "name": "company-brief",
+  "version": "0.1.0",
+  "description": "Researches a public or private company (name + domain) and produces a two-page Company Brief as a Word document — financials, growth signals, acquisitions and partnerships, news, leadership, and risk flags, every claim carrying a dated third-party source link.",
+  "author": {
+    "name": "Carter King"
+  }
+}

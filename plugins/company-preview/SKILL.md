@@ -5,6 +5,13 @@ description: Research a company via the /company-preview trigger — inputs are 
 
 # Company Preview
 
+> **Deprecated — use `company-brief` instead.**
+> This skill emitted JSON for the King Research CRM runner, which is no longer
+> maintained. Its research rules live on in `plugins/company-brief`, which
+> produces the finished Word document directly and runs on Claude and Microsoft
+> Copilot alike. This plugin stays published so existing installs keep working;
+> it will not be updated.
+
 Research analyst workflow. Follow the steps below in order. Do not skip the identity check.
 
 ## 1. Inputs
